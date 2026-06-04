@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飲料熱量排行榜 - GSAP 視覺化</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: "Microsoft JhengHei", sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+        }
+        h1 { color: #333; margin-bottom: 50px; }
+        .chart-container {
+            display: flex;
+            gap: 40px;
+            align-items: flex-end;
+        }
+        .drink-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 120px;
+        }
+        .cup-wrapper {
+            position: relative;
+            width: 100px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 4px solid #444;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            overflow: hidden; /* 確保液體不會溢出杯子 */
+        }
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0; /* 初始高度由 GSAP 控制 */
+        }
+        .pearl {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #222;
+            border-radius: 50%;
+            bottom: 5px;
+            opacity: 0;
+        }
+        .label {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #555;
+            height: 50px;
+        }
+        .kcal-tag {
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🥤 市售飲料熱量最高 Top 5</h1>
+
+    <div class="chart-container">
+        <div class="drink-item">
+            <div class="kcal-tag" id="tag-0">653 kcal</div>
+            <div class="cup-wrapper">
+                <div class="liquid" id="liquid-0" style="background-color: #e6ccb2;">
+                    <div class="pearl" style="left: 15px; bottom: 10px;"></div>
+                    <div class="pearl" style="left: 45px; bottom: 15px;"></div>
+                    <div class="pearl" style="left: 70px; bottom: 8px;"></div>
+                    <div class="pearl" style="left: 30px; bottom: 5px;"></div>
+                </div>
+            </div>
+            <div class="label">珍珠奶茶<br>(全糖)</div>
+        </div>
+
+        <div class="drink-item">
+            <div class="kcal-tag" id="tag-1">341 kcal</div>
+            <div class="cup-wrapper">
+                <div class="liquid" id="liquid-1" style="background-color: #fefae0;"></div>
+            </div>
+            <div class="label">多多綠茶<br>(全糖)</div>
+        </div>
+
+        <div class="drink-item">
+            <div class="kcal-tag" id="tag-2">290 kcal</div>
+            <div class="cup-wrapper">
+                <div class="liquid" id="liquid-2" style="background-color: #7f5539;"></div>
+            </div>
+            <div class="label">巧克力<br>麥芽牛奶</div>
+        </div>
+
+        <div class="drink-item">
+            <div class="kcal-tag" id="tag-3">288 kcal</div>
+            <div class="cup-wrapper">
+                <div class="liquid" id="liquid-3" style="background-color: #fb8500;"></div>
+            </div>
+            <div class="label">橘子汽水<br>(無果汁)</div>
+        </div>
+
+        <div class="drink-item">
+            <div class="kcal-tag" id="tag-4">288 kcal</div>
+            <div class="cup-wrapper">
+                <div class="liquid" id="liquid-4" style="background-color: #3d0066;"></div>
+            </div>
+            <div class="label">烏梅汁</div>
+        </div>
+    </div>
+
+    <script>
+        // 資料設定
+        const data = [
+            { id: 0, kcal: 653, color: "#e6ccb2" },
+            { id: 1, kcal: 341, color: "#fefae0" },
+            { id: 2, kcal: 290, color: "#7f5539" },
+            { id: 3, kcal: 288, color: "#fb8500" },
+            { id: 4, kcal: 288, color: "#3d0066" }
+        ];
+
+        const maxKcal = 653; // 以珍奶為基準
+
+        // GSAP 動畫主程式
+        const tl = gsap.timeline({ defaults: { ease: "power2.out", duration: 1.5 } });
+
+        data.forEach((item, index) => {
+            const heightPercent = (item.kcal / maxKcal) * 100;
+            
+            // 1. 液位上升
+            tl.to(`#liquid-${index}`, {
+                height: `${heightPercent}%`
+            }, index * 0.2);
+
+            // 2. 標籤淡入
+            tl.to(`#tag-${index}`, {
+                opacity: 1,
+                y: -10
+            }, "-=1");
+
+            // 3. 如果是珍奶，珍珠出現
+            if (item.id === 0) {
+                tl.to(".pearl", {
+                    opacity: 1,
+                    stagger: 0.1,
+                    duration: 0.5
+                }, "-=0.5");
+            }
+        });
+    </script>
+</body>
+</html>
